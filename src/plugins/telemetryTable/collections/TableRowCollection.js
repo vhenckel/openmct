@@ -92,6 +92,10 @@ export default class TableRowCollection extends EventEmitter {
   }
 
   sortAndMergeRows(rows) {
+    if (rows.length === 0) {
+      return;
+    }
+
     const sortedRows = this.sortCollection(rows);
 
     if (this.rows.length === 0) {
@@ -368,25 +372,22 @@ export default class TableRowCollection extends EventEmitter {
    * @private
    */
   matchesFilters(row) {
-    let doesMatchFilters = true;
-    Object.keys(this.columnFilters).forEach((key) => {
-      if (!doesMatchFilters || !this.rowHasColumn(row, key)) {
+    return Object.keys(this.columnFilters).every((key) => {
+      if (!this.rowHasColumn(row, key)) {
         return false;
       }
 
-      let formattedValue = row.getFormattedValue(key);
+      const formattedValue = row.getFormattedValue(key);
       if (formattedValue === undefined) {
         return false;
       }
 
       if (this.columnFilters[key] instanceof RegExp) {
-        doesMatchFilters = this.columnFilters[key].test(formattedValue);
-      } else {
-        doesMatchFilters = formattedValue.toLowerCase().indexOf(this.columnFilters[key]) !== -1;
+        return this.columnFilters[key].test(formattedValue);
       }
-    });
 
-    return doesMatchFilters;
+      return formattedValue.toLowerCase().indexOf(this.columnFilters[key]) !== -1;
+    });
   }
 
   rowHasColumn(row, key) {
